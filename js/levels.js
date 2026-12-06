@@ -316,6 +316,7 @@
           dirY: 0,
           fraction: 'auric',
           interval: 0.56,
+          initialDelay: 2.0,
           speed: 92,
           pipeId: 'pa-in'
         },
@@ -327,6 +328,7 @@
           dirY: 0,
           fraction: 'crimson',
           interval: 0.62,
+          initialDelay: 2.0,
           speed: 86,
           pipeId: 'pb-in'
         }

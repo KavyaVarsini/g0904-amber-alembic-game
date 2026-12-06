@@ -307,7 +307,7 @@ test('Level 3 cross-contamination reduces purity when Cinnabar Valve is left on 
   const game = createHeadlessGame();
   game.loadLevel(3);
   game.triggerNode('ca'); // Activate Auric Condenser, leave vb on Cross-Link!
-  stepGame(game, 6.0);
+  stepGame(game, 9.0);
   const fa = game.flasks.getFlaskById('fa');
   assert.ok(fa.contaminated > 0, 'Expected cross-contaminated Cinnabar vapor/drops in Auric flask');
   assert.ok(game.flasks.getPurity(fa) < 100, 'Expected purity < 100 due to cross-contamination');

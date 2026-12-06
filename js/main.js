@@ -27,9 +27,47 @@
   // Expose for debugging & browser verification
   window.__amberGame = game;
 
+  function fitCanvas() {
+    if (!canvas || !canvas.parentElement) return;
+    const wrap = canvas.parentElement;
+    // Reset inline sizes first so wrap measures available flex space cleanly
+    canvas.style.width = '';
+    canvas.style.height = '';
+    const cw = wrap.clientWidth;
+    const ch = wrap.clientHeight;
+    if (cw <= 0) return;
+
+    const aspect = canvas.width / canvas.height; // 1000 / 620
+    let w = cw;
+    let h = w / aspect;
+
+    // On landscape or desktop where wrap has bounded flex height, fit within ch too
+    const isPortraitMobile = window.innerWidth <= 900 && window.innerHeight > window.innerWidth;
+    if (!isPortraitMobile && ch > 0 && h > ch) {
+      h = ch;
+      w = h * aspect;
+    } else if (isPortraitMobile) {
+      // Cap canvas height on very short portrait phones so controls + flasks stay visible
+      const maxPortraitH = Math.max(180, window.innerHeight * 0.44);
+      if (h > maxPortraitH) {
+        h = maxPortraitH;
+        w = h * aspect;
+      }
+    }
+
+    canvas.style.width = `${Math.floor(w)}px`;
+    canvas.style.height = `${Math.floor(h)}px`;
+  }
+
+  window.addEventListener('resize', fitCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
+  document.addEventListener('fullscreenchange', () => setTimeout(fitCanvas, 80));
+
   ui.bindCallbacks({
     onStartLevel: (levelId) => {
       game.loadLevel(levelId);
+      fitCanvas();
+      game.render();
       game.startLoop();
     },
     onTogglePause: () => {
@@ -37,11 +75,15 @@
     },
     onRestart: () => {
       game.restartLevel();
+      fitCanvas();
+      game.render();
       game.startLoop();
     },
     onNextLevel: () => {
       if (game.currentLevel && game.currentLevel.id < AA.LEVELS.length) {
         game.loadLevel(game.currentLevel.id + 1);
+        fitCanvas();
+        game.render();
         game.startLoop();
       }
     },
