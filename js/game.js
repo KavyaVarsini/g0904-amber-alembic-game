@@ -132,10 +132,10 @@
       return res;
     }
 
-    handleCanvasClick(worldX, worldY) {
+    handleCanvasClick(worldX, worldY, hitPadding) {
       if (this.status !== 'playing') return;
       if (this.audio) this.audio.init();
-      const hit = this.alembic.findNodeAt(worldX, worldY);
+      const hit = this.alembic.findNodeAt(worldX, worldY, hitPadding);
       if (hit) {
         this.alembic.selectedIndex = hit.index;
         this.triggerNode(hit.node);
@@ -264,6 +264,7 @@
         gravity: this.gravity,
         vapor: this.vapor,
         flasks: this.flasks,
+        alembic: this.alembic,
         resinStatus: this.resin.getHazardStatus(this.alembic),
         selectedNode: this.alembic.getSelectedNode(),
         elapsedTime: this.elapsedTime,
@@ -697,9 +698,16 @@
         ctx.save();
         ctx.translate(n.x, n.y);
 
+        // Subtle outer interactive ring so tap targets read clearly on small screens
+        ctx.strokeStyle = 'rgba(255, 220, 140, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, n.r + 10, 0, Math.PI * 2);
+        ctx.stroke();
+
         // Hover / selection ring
         if (isHovered || isSelected) {
-          ctx.strokeStyle = isHovered ? '#fff59d' : 'rgba(255, 213, 79, 0.65)';
+          ctx.strokeStyle = isHovered ? '#fff59d' : 'rgba(255, 213, 79, 0.72)';
           ctx.lineWidth = isHovered ? 3 : 2;
           ctx.setLineDash(isSelected && !isHovered ? [4, 4] : []);
           ctx.beginPath();
@@ -757,7 +765,7 @@
 
         // Inner symbol
         ctx.fillStyle = '#fff8e1';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -781,15 +789,20 @@
           ctx.fillText('GATE', 0, 0);
         }
 
-        // Caption below/above node
+        // Caption below node with subtle dark backdrop for mobile legibility
         ctx.textBaseline = 'alphabetic';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillStyle = '#ffe6b3';
+        ctx.font = 'bold 11px sans-serif';
         let sub = n.name;
         if (n.type === 'valve' && n.routes && n.routes[n.routeIndex]) {
           sub = `${n.name}: ${n.routes[n.routeIndex].label}`;
         }
-        ctx.fillText(sub, 0, n.r + 14);
+        const tw = ctx.measureText ? ctx.measureText(sub).width : sub.length * 6.2;
+        ctx.fillStyle = 'rgba(14, 7, 2, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(-tw * 0.5 - 5, n.r + 4, tw + 10, 15, 4);
+        ctx.fill();
+        ctx.fillStyle = '#ffe6b3';
+        ctx.fillText(sub, 0, n.r + 15);
 
         ctx.restore();
       }

@@ -109,6 +109,8 @@
         hudTimer: document.getElementById('hud-timer'),
         hudSelectedNode: document.getElementById('hud-selected-node'),
         hudToast: document.getElementById('hud-toast'),
+        mobileControls: document.getElementById('mobile-controls'),
+        btnFullscreen: document.getElementById('btn-fullscreen'),
         // Victory fields
         vicTitle: document.getElementById('vic-title'),
         vicSubtitle: document.getElementById('vic-subtitle'),
@@ -188,6 +190,7 @@
       this.on('btn-pause', () => this.callbacks.onTogglePause && this.callbacks.onTogglePause());
       this.on('btn-resume', () => this.callbacks.onTogglePause && this.callbacks.onTogglePause());
       this.on('btn-restart', () => this.callbacks.onRestart && this.callbacks.onRestart());
+      this.on('btn-fullscreen', () => this.toggleFullscreen());
       this.on('btn-pause-restart', () => this.callbacks.onRestart && this.callbacks.onRestart());
       this.on('btn-pause-levels', () => {
         this.hideOverlays();
@@ -310,10 +313,85 @@
       }, 2200);
     }
 
+    toggleFullscreen() {
+      if (typeof document === 'undefined') return;
+      if (!document.fullscreenElement) {
+        const target = document.documentElement;
+        if (target && target.requestFullscreen) {
+          target.requestFullscreen().catch(() => {});
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    syncMobileControls(alembic, selectedNode) {
+      if (!this.els || !this.els.mobileControls || !alembic) return;
+      const container = this.els.mobileControls;
+      const nodes = alembic.nodes || [];
+      const sig = nodes.map((n) => n.id).join('|');
+
+      if (container.dataset.sig !== sig) {
+        container.dataset.sig = sig;
+        container.innerHTML = '';
+        for (const n of nodes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.nodeId = n.id;
+          btn.className = 'mobile-node-btn';
+          btn.addEventListener('click', () => {
+            if (this.audio) this.audio.init();
+            if (this.callbacks.onTriggerNode) {
+              this.callbacks.onTriggerNode(n.id);
+            }
+          });
+          container.appendChild(btn);
+        }
+      }
+
+      const btns = container.children;
+      for (let i = 0; i < nodes.length && i < btns.length; i++) {
+        const n = nodes[i];
+        const btn = btns[i];
+        let stateLabel = '';
+        let stateClass = `node-${n.type}`;
+
+        if (n.type === 'condenser') {
+          stateLabel = n.clogged ? 'CLOGGED' : (n.active ? 'ON' : 'OFF');
+          if (n.clogged) stateClass += ' is-danger';
+          else if (n.active) stateClass += ' is-active';
+        } else if (n.type === 'valve') {
+          const route = n.routes && n.routes[n.routeIndex];
+          stateLabel = route ? route.label : 'Switch';
+        } else if (n.type === 'cooler') {
+          if (n.cooldown > 0) {
+            stateLabel = `${Math.ceil(n.cooldown)}s`;
+            stateClass += ' is-cooldown';
+          } else if (n.charges !== Infinity) {
+            stateLabel = `Cool (${n.charges})`;
+          } else {
+            stateLabel = 'Cool';
+          }
+        } else if (n.type === 'purger') {
+          stateLabel = n.cooldown > 0 ? `${Math.ceil(n.cooldown)}s` : 'Purge';
+          if (n.cooldown > 0) stateClass += ' is-cooldown';
+        } else if (n.type === 'baffle') {
+          stateLabel = n.active ? 'Alt' : 'Base';
+        }
+
+        if (selectedNode && selectedNode.id === n.id) {
+          stateClass += ' is-selected';
+        }
+
+        btn.className = `mobile-node-btn ${stateClass}`;
+        btn.innerHTML = `<span class="m-node-name">${n.name}</span><span class="m-node-state">${stateLabel}</span>`;
+      }
+    }
+
     updateHUD(state) {
       if (!this.els || this.currentScreen !== 'game') return;
 
-      const { level, gravity, vapor, flasks, resinStatus, selectedNode, elapsedTime, timeLimit } = state;
+      const { level, gravity, vapor, flasks, alembic, resinStatus, selectedNode, elapsedTime, timeLimit } = state;
 
       if (this.els.hudLevel) {
         this.els.hudLevel.textContent = `L${level.id}: ${level.title}`;
@@ -409,6 +487,10 @@
         this.els.hudSelectedNode.textContent = selectedNode
           ? `Selected [Space/E]: ${selectedNode.name}`
           : 'Click any mechanism to interact';
+      }
+
+      if (alembic) {
+        this.syncMobileControls(alembic, selectedNode);
       }
     }
 

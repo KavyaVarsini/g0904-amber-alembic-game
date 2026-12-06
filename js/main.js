@@ -48,6 +48,9 @@
     onExitToMenu: () => {
       game.stopLoop();
       game.status = 'idle';
+    },
+    onTriggerNode: (nodeId) => {
+      game.triggerNode(nodeId);
     }
   });
 
@@ -57,17 +60,34 @@
     const scaleY = canvas.height / rect.height;
     return {
       x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY
+      y: (e.clientY - rect.top) * scaleY,
+      displayScale: rect.width / canvas.width
     };
   }
 
+  let lastTouchTime = 0;
+
   if (canvas) {
-    canvas.addEventListener('click', (e) => {
+    canvas.addEventListener('pointerdown', (e) => {
       const pt = toWorldCoords(e);
-      game.handleCanvasClick(pt.x, pt.y);
+      const isTouch = e.pointerType === 'touch';
+      if (isTouch) {
+        lastTouchTime = Date.now();
+      }
+      const hitPadding = isTouch || pt.displayScale < 0.72 ? 38 : 14;
+      game.handleCanvasClick(pt.x, pt.y, hitPadding);
     });
 
-    canvas.addEventListener('mousemove', (e) => {
+    canvas.addEventListener('click', (e) => {
+      // Avoid double-firing if pointerdown already handled this touch tap
+      if (Date.now() - lastTouchTime < 400) return;
+      const pt = toWorldCoords(e);
+      const hitPadding = pt.displayScale < 0.72 ? 38 : 14;
+      game.handleCanvasClick(pt.x, pt.y, hitPadding);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
       const pt = toWorldCoords(e);
       game.handleCanvasMove(pt.x, pt.y);
     });

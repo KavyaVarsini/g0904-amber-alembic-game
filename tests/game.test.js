@@ -326,3 +326,14 @@ test('Unrecoverable resin blockage triggers Game Over when all paths are sealed 
   stepGame(game, 5.0);
   assert.equal(game.status, 'gameover', 'Expected Alembic Obstructed Game Over when all condensers are sealed');
 });
+
+test('Touch hit detection expands forgivingly and selects the nearest node', () => {
+  const game = createHeadlessGame();
+  game.loadLevel(1);
+  const c1 = game.alembic.getNodeById('c1');
+  // Tap 32px away from center (outside c1.r=26, but well within touch hitPadding=38)
+  const missMouse = game.alembic.findNodeAt(c1.x + 48, c1.y, 12);
+  assert.equal(missMouse, null);
+  const hitTouch = game.alembic.findNodeAt(c1.x + 48, c1.y, 38);
+  assert.ok(hitTouch && hitTouch.node.id === 'c1');
+});

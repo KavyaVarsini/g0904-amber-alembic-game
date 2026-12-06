@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>G0904: Amber Alembic</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -149,7 +149,7 @@
         </div>
 
         <div class="hud-group">
-          <div class="hud-pill">
+          <div class="hud-pill hud-flow-pill">
             <div>
               <span class="hud-label">VAPOR FLOW</span>
               <strong id="hud-flow-status">0 Vapor • 0 Drops</strong>
@@ -178,6 +178,7 @@
         </div>
 
         <div class="hud-controls">
+          <button id="btn-fullscreen" class="btn btn-small btn-ghost" type="button" title="Toggle Fullscreen">⛶</button>
           <button class="btn btn-small btn-ghost js-sound-toggle" type="button">Sound: ON</button>
           <button id="btn-restart" class="btn btn-small btn-secondary" type="button" title="Restart (R)">Restart</button>
           <button id="btn-pause" class="btn btn-small btn-primary" type="button" title="Pause (Esc)">Pause</button>
@@ -199,6 +200,8 @@
           <canvas id="game-canvas" width="1000" height="620"></canvas>
           <div id="hud-toast" class="hud-toast" role="status" aria-live="polite"></div>
         </div>
+
+        <div id="mobile-controls" class="mobile-controls" aria-label="Quick Mechanism Controls"></div>
       </div>
 
       <!-- PAUSE OVERLAY -->

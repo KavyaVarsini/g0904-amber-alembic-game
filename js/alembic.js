@@ -116,15 +116,20 @@
       return this.getSelectedNode();
     }
 
-    findNodeAt(x, y) {
+    findNodeAt(x, y, hitPadding) {
+      const pad = hitPadding !== undefined ? hitPadding : 12;
+      let best = null;
+      let bestDistSq = Infinity;
       for (let i = 0; i < this.nodes.length; i++) {
         const n = this.nodes[i];
-        const hitR = n.r + 10;
-        if ((x - n.x) * (x - n.x) + (y - n.y) * (y - n.y) <= hitR * hitR) {
-          return { node: n, index: i };
+        const hitR = n.r + pad;
+        const dSq = (x - n.x) * (x - n.x) + (y - n.y) * (y - n.y);
+        if (dSq <= hitR * hitR && dSq < bestDistSq) {
+          bestDistSq = dSq;
+          best = { node: n, index: i };
         }
       }
-      return null;
+      return best;
     }
 
     syncValvePipes(valve) {

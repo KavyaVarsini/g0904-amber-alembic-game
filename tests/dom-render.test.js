@@ -39,6 +39,7 @@ function createMockCtx() {
     scale: noop,
     setLineDash: noop,
     fillText: noop,
+    measureText: (txt) => ({ width: String(txt).length * 6.5 }),
     createRadialGradient: () => grad,
     createLinearGradient: () => grad
   };
@@ -49,7 +50,7 @@ test('index.html references valid scripts and contains every HUD/UI element ID u
   const requiredIds = [
     'screen-menu', 'screen-levels', 'screen-howto', 'screen-settings', 'screen-game',
     'overlay-pause', 'overlay-victory', 'overlay-gameover',
-    'level-grid', 'game-canvas',
+    'level-grid', 'game-canvas', 'mobile-controls',
     'hud-level', 'hud-gravity-arrow', 'hud-gravity-label', 'hud-action-text', 'hud-action-pips',
     'hud-flow-status', 'hud-progress-bar', 'hud-progress-text', 'hud-flasks', 'hud-resin-status',
     'hud-timer-wrap', 'hud-timer', 'hud-selected-node', 'hud-toast',
@@ -58,7 +59,7 @@ test('index.html references valid scripts and contains every HUD/UI element ID u
     'go-reason', 'go-details', 'btn-go-retry', 'btn-go-levels',
     'btn-play', 'btn-levels', 'btn-howto', 'btn-settings',
     'setting-sound', 'setting-volume', 'setting-volume-val', 'btn-reset-progress',
-    'btn-pause', 'btn-resume', 'btn-restart', 'btn-pause-restart', 'btn-pause-levels'
+    'btn-fullscreen', 'btn-pause', 'btn-resume', 'btn-restart', 'btn-pause-restart', 'btn-pause-levels'
   ];
 
   for (const id of requiredIds) {
