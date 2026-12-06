@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0904: Amber Alembic</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="amber-shell">
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen is-active">
+      <div class="menu-card">
+        <div class="logo-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="92" height="92">
+            <defs>
+              <radialGradient id="amberGlow" cx="50%" cy="45%" r="50%">
+                <stop offset="0%" stop-color="#fff0a8" />
+                <stop offset="55%" stop-color="#ff9e1b" />
+                <stop offset="100%" stop-color="#8c3b00" />
+              </radialGradient>
+            </defs>
+            <polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="rgba(255,160,30,0.16)" stroke="#ffb74d" stroke-width="3" />
+            <path d="M50 28 H70 V44 L86 76 C89 83 84 91 76 91 H44 C36 91 31 83 34 76 L50 44 Z" fill="rgba(120,210,255,0.18)" stroke="#9be0ff" stroke-width="2.5" />
+            <circle cx="60" cy="73" r="14" fill="url(#amberGlow)" />
+            <circle cx="60" cy="36" r="5" fill="#4fc3f7" />
+          </svg>
+        </div>
+        <div class="game-badge">G0904 • PHYSICS PUZZLE</div>
+        <h1 class="game-title">AMBER ALEMBIC</h1>
+        <p class="game-tagline">Distill ancient fossilized vapors, master shifting cavern gravity, and prevent hardening resin from sealing the alembic.</p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+          <button id="btn-levels" class="btn btn-secondary" type="button">Level Selection</button>
+          <button id="btn-howto" class="btn btn-secondary" type="button">How to Play</button>
+          <button id="btn-settings" class="btn btn-secondary" type="button">Settings</button>
+          <button class="btn btn-ghost js-sound-toggle" type="button">Sound: ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION -->
+    <section id="screen-levels" class="screen">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <div>
+            <h2>Cavern Chambers</h2>
+            <p class="panel-sub">Select an unlocked chamber to begin distillation</p>
+          </div>
+          <button class="btn btn-ghost js-back-menu" type="button">Back to Menu</button>
+        </div>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="screen-howto" class="screen">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <div>
+            <h2>Alchemist's Field Guide</h2>
+            <p class="panel-sub">Core mechanics &amp; controls inside the Amber Caverns</p>
+          </div>
+          <button class="btn btn-ghost js-back-menu" type="button">Back to Menu</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h3>1. Vapor Condensation</h3>
+            <p>Hot vapor emits from cavern vents. Activate <strong>Condensation Nodes (ON)</strong> to transform vapor into pure elixir droplets. Uncondensed hot vapor overheats flasks and lowers purity.</p>
+          </div>
+          <div class="guide-item">
+            <h3>2. Rotating Gravity (0/5)</h3>
+            <p>Gravity starts <strong>Down</strong> and rotates <strong>90° clockwise</strong> (Down → Left → Up → Right) after every <strong>5th valid player action</strong>. Plan valve &amp; node clicks carefully!</p>
+          </div>
+          <div class="guide-item">
+            <h3>3. Flask Temperature</h3>
+            <p>Collecting drops raises flask temperature. Keep every flask below <strong>100°C</strong> using <strong>Cryo Coolers</strong>. Yellow (74°C+) warns; Red (88°C+) is critical.</p>
+          </div>
+          <div class="guide-item">
+            <h3>4. Hardening Resin Drips</h3>
+            <p>Amber resin drips follow gravity and harden on impact into solid obstacles. Switch bypass valves, rotate gravity to steer drips, or trigger <strong>Resin Purgers</strong> to dissolve blockages.</p>
+          </div>
+        </div>
+        <div class="controls-bar">
+          <span><strong>Mouse:</strong> Click nodes, valves, coolers, and purgers</span>
+          <span><strong>Arrows / WASD:</strong> Select mechanism</span>
+          <span><strong>Space / E:</strong> Activate selected</span>
+          <span><strong>R:</strong> Restart</span>
+          <span><strong>Esc:</strong> Pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Laboratory Settings</h2>
+            <p class="panel-sub">Synthesized Web Audio &amp; progression</p>
+          </div>
+          <button class="btn btn-ghost js-back-menu" type="button">Back to Menu</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Synthesized Sound Effects</span>
+            <input id="setting-sound" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume (<span id="setting-volume-val">60%</span>)</span>
+            <input id="setting-volume" type="range" min="0" max="1" step="0.05" value="0.6" />
+          </label>
+          <div class="setting-row">
+            <span>Saved Level Progress</span>
+            <button id="btn-reset-progress" class="btn btn-danger" type="button">Reset Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IN-GAME SCREEN -->
+    <section id="screen-game" class="screen screen-game">
+      <!-- TOP HUD -->
+      <header class="hud-top">
+        <div class="hud-group">
+          <div class="hud-pill hud-level-pill">
+            <span class="hud-label">CHAMBER</span>
+            <strong id="hud-level">L1: Amber Awakening</strong>
+          </div>
+          <div class="hud-pill hud-gravity-pill">
+            <span id="hud-gravity-arrow" class="gravity-arrow">↓</span>
+            <div>
+              <span class="hud-label">GRAVITY</span>
+              <strong id="hud-gravity-label">Down</strong>
+            </div>
+          </div>
+          <div class="hud-pill">
+            <div>
+              <span class="hud-label">ACTIONS TO SHIFT</span>
+              <div class="action-counter-row">
+                <strong id="hud-action-text">0/5</strong>
+                <div id="hud-action-pips" class="action-pips">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-pill">
+            <div>
+              <span class="hud-label">VAPOR FLOW</span>
+              <strong id="hud-flow-status">0 Vapor • 0 Drops</strong>
+            </div>
+          </div>
+          <div class="hud-pill hud-progress-pill">
+            <div>
+              <span class="hud-label">CONDENSATION (<span id="hud-progress-text">0%</span>)</span>
+              <div class="hud-progress-track">
+                <div id="hud-progress-bar" class="hud-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-pill">
+            <div>
+              <span class="hud-label">RESIN HAZARD</span>
+              <span id="hud-resin-status" class="hud-badge status-safe">Clear</span>
+            </div>
+          </div>
+          <div id="hud-timer-wrap" class="hud-pill">
+            <div>
+              <span class="hud-label">TIME</span>
+              <strong id="hud-timer">0:00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button class="btn btn-small btn-ghost js-sound-toggle" type="button">Sound: ON</button>
+          <button id="btn-restart" class="btn btn-small btn-secondary" type="button" title="Restart (R)">Restart</button>
+          <button id="btn-pause" class="btn btn-small btn-primary" type="button" title="Pause (Esc)">Pause</button>
+        </div>
+      </header>
+
+      <!-- MAIN PLAY AREA -->
+      <div class="game-stage-wrap">
+        <aside class="hud-side">
+          <div class="side-title">Collection Flasks</div>
+          <div id="hud-flasks" class="hud-flask-list"></div>
+          <div class="side-footer">
+            <div id="hud-selected-node" class="selected-hint">Click any mechanism</div>
+            <div class="key-hints">Arrows/WASD: Select • Space/E: Activate • R: Restart • Esc: Pause</div>
+          </div>
+        </aside>
+
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="1000" height="620"></canvas>
+          <div id="hud-toast" class="hud-toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="overlay-pause" class="overlay">
+        <div class="modal-card">
+          <h2>Distillation Paused</h2>
+          <p>Cavern pressure and thermal sensors are held in stasis.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="btn-pause-levels" class="btn btn-ghost" type="button">Level Selection</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VICTORY OVERLAY -->
+      <div id="overlay-victory" class="overlay">
+        <div class="modal-card modal-victory">
+          <div class="modal-badge">PURE ELIXIR ISOLATED</div>
+          <h2 id="vic-title">Level Complete!</h2>
+          <p id="vic-subtitle">Chamber stabilized.</p>
+          <div class="stats-grid">
+            <div class="stat-box"><span>Elixirs Collected</span><strong id="vic-elixirs">10/10</strong></div>
+            <div class="stat-box"><span>Purity</span><strong id="vic-purity">100%</strong></div>
+            <div class="stat-box"><span>Flask Temperature</span><strong id="vic-temp">48°C</strong></div>
+            <div class="stat-box"><span>Completion Time</span><strong id="vic-time">22.4s</strong></div>
+            <div class="stat-box stat-wide"><span>Final Score</span><strong id="vic-score">4200</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Level</button>
+            <button id="btn-vic-replay" class="btn btn-secondary" type="button">Replay</button>
+            <button id="btn-vic-levels" class="btn btn-ghost" type="button">Level Selection</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="overlay-gameover" class="overlay">
+        <div class="modal-card modal-gameover">
+          <div class="modal-badge badge-danger">CONTAINMENT FAILURE</div>
+          <h2 id="go-reason">Flask Overheated</h2>
+          <p id="go-details">Temperature exceeded safe limits.</p>
+          <div class="modal-actions">
+            <button id="btn-go-retry" class="btn btn-primary" type="button">Retry Level</button>
+            <button id="btn-go-levels" class="btn btn-ghost" type="button">Level Selection</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts (works via both file:// and HTTP server, plus Node.js UMD) -->
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/gravity.js"></script>
+  <script defer src="js/vapor.js"></script>
+  <script defer src="js/flasks.js"></script>
+  <script defer src="js/resin.js"></script>
+  <script defer src="js/alembic.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
